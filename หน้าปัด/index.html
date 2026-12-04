@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="th" data-mode="normal" data-theme="midnight">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accord Gen 11 – Digital Cluster Simulator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ DIGITAL INSTRUMENT CLUSTER ============ -->
+<section id="stage" aria-label="Digital instrument cluster">
+<svg id="cluster" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="52%" r="75%">
+      <stop offset="0" style="stop-color:var(--bg-a)"/>
+      <stop offset="1" style="stop-color:var(--bg-b)"/>
+    </radialGradient>
+    <radialGradient id="tint" cx="50%" cy="50%" r="50%">
+      <stop offset="0" style="stop-color:var(--accent);stop-opacity:.16"/>
+      <stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bgGrad)"/>
+  <circle cx="800" cy="450" r="330" fill="url(#tint)"/>
+
+  <!-- ---------- TOP BAR ---------- -->
+  <text id="clock" x="90" y="80" class="t-clock">--:--</text>
+  <text id="date" x="90" y="110" class="t-sub dim">—</text>
+
+  <g id="turnL" class="sig" transform="translate(680 66)"><path d="M-22 0 L-2 -18 V-8 H22 V8 H-2 V18 Z"/></g>
+  <g id="highbeam" class="sig blue" transform="translate(760 66)">
+    <path d="M-6 -14 C8 -14 12 -8 12 0 C12 8 8 14 -6 14 Z" class="fillp"/>
+    <line x1="-24" y1="-10" x2="-10" y2="-10"/><line x1="-26" y1="-3" x2="-10" y2="-3"/>
+    <line x1="-26" y1="4" x2="-10" y2="4"/><line x1="-24" y1="11" x2="-10" y2="11"/>
+  </g>
+  <g id="hazard" class="sig red" transform="translate(840 68)">
+    <path d="M0 -20 L22 16 H-22 Z" /><path d="M0 -8 L10 8 H-10 Z"/>
+  </g>
+  <g id="turnR" class="sig" transform="translate(920 66) scale(-1 1)"><path d="M-22 0 L-2 -18 V-8 H22 V8 H-2 V18 Z"/></g>
+
+  <!-- seat belt -->
+  <g id="belt" class="ico" transform="translate(1085 42)">
+    <circle cx="14" cy="8" r="6"/>
+    <path d="M3 38 V26 Q3 18 11 18 H17 Q25 18 25 26 V38"/>
+    <line x1="6" y1="19" x2="24" y2="36"/>
+  </g>
+  <!-- door status -->
+  <g id="doors" class="ico" transform="translate(1190 38)">
+    <rect x="0" y="0" width="44" height="76" rx="16"/>
+    <path d="M7 20 H37 M7 56 H37" />
+    <rect id="dFL" class="door" x="-4" y="22" width="8" height="16" rx="2"/>
+    <rect id="dRL" class="door" x="-4" y="42" width="8" height="16" rx="2"/>
+    <rect id="dFR" class="door" x="40" y="22" width="8" height="16" rx="2"/>
+    <rect id="dRR" class="door" x="40" y="42" width="8" height="16" rx="2"/>
+  </g>
+  <text id="outTemp" x="1510" y="80" text-anchor="end" class="t-clock">27°C</text>
+  <text x="1510" y="110" text-anchor="end" class="t-sub dim">อุณหภูมิภายนอก</text>
+  <line x1="60" y1="128" x2="1540" y2="128" class="hair"/>
+
+  <!-- ---------- CENTER: SPEED ---------- -->
+  <circle class="sport-only" cx="800" cy="450" r="282" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="3 9" opacity=".6"/>
+  <path id="speedTrack" class="ring-track"/>
+  <path id="speedArc" class="ring-val" pathLength="1000" stroke-dasharray="0.001 1000"/>
+  <g id="speedTicks"></g>
+
+  <text id="modeLabel" x="800" y="318" text-anchor="middle" class="t-mode">NORMAL</text>
+  <g class="econ-only">
+    <text x="800" y="350" text-anchor="middle" class="t-sub" style="fill:var(--accent)">ECO GUIDE</text>
+    <rect x="720" y="360" width="160" height="6" rx="3" fill="var(--track)"/>
+    <rect x="720" y="360" width="64" height="6" rx="3" fill="var(--accent)" opacity=".55"/>
+    <circle id="ecoDot" cx="720" cy="363" r="7" fill="var(--fg)"/>
+  </g>
+  <text id="speed" x="800" y="520" text-anchor="middle" class="t-speed">0</text>
+  <text x="800" y="560" text-anchor="middle" class="t-sub dim">km/h</text>
+
+  <rect id="gearBox" x="722" y="582" width="36" height="40" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
+  <g id="gears" text-anchor="middle">
+    <text data-g="P" x="740" y="612" class="t-gear">P</text>
+    <text data-g="R" x="780" y="612" class="t-gear">R</text>
+    <text data-g="N" x="820" y="612" class="t-gear">N</text>
+    <text data-g="D" x="860" y="612" class="t-gear">D</text>
+  </g>
+  <text id="msg" x="800" y="680" text-anchor="middle" class="t-msg"></text>
+
+  <!-- ---------- LEFT: RPM / HYBRID ---------- -->
+  <path id="rpmTrack" class="g-track"/>
+  <path id="rpmRed" class="g-track redline"/>
+  <g id="rpmTicks"></g>
+  <g id="rpmNeedle"><line x1="296" y1="470" x2="392" y2="470" class="needle"/></g>
+  <circle cx="290" cy="470" r="78" fill="var(--bg-b)" stroke="var(--line)" stroke-width="2"/>
+  <text id="rpmVal" x="290" y="478" text-anchor="middle" class="t-rpm">0</text>
+  <text x="290" y="504" text-anchor="middle" class="t-tiny dim">r/min</text>
+  <text id="hyState" x="290" y="614" text-anchor="middle" class="t-hy">READY</text>
+  <text id="hySub" x="290" y="644" text-anchor="middle" class="t-sub dim">ระบบไฮบริดพร้อมใช้งาน</text>
+  <text x="290" y="262" text-anchor="middle" class="t-tiny dim" opacity="0">.</text>
+
+  <!-- ---------- RIGHT: FUEL / BATTERY / TEMP ---------- -->
+  <path id="fuelTrack" class="g-track"/>
+  <path id="fuelArc" class="g-val" pathLength="1000" stroke-dasharray="0.001 1000"/>
+  <path id="battTrack" class="g-track"/>
+  <path id="battArc" class="g-val batt" pathLength="1000" stroke-dasharray="0.001 1000"/>
+  <g id="rightTicks"></g>
+  <text id="range" x="1310" y="486" text-anchor="middle" class="t-rpm" style="font-size:64px">0</text>
+  <text x="1310" y="520" text-anchor="middle" class="t-tiny dim">km · RANGE</text>
+  <text id="fuelTxt" x="1240" y="606" text-anchor="middle" class="t-sub">FUEL 0%</text>
+  <text id="battTxt" x="1385" y="606" text-anchor="middle" class="t-sub" style="fill:var(--blue)">BATT 0%</text>
+  <text x="1310" y="642" text-anchor="middle" class="t-tiny dim">ENGINE TEMP</text>
+  <rect x="1210" y="654" width="200" height="8" rx="4" fill="var(--track)"/>
+  <rect id="tempBar" x="1210" y="654" width="100" height="8" rx="4" fill="var(--accent)"/>
+  <text x="1196" y="664" text-anchor="end" class="t-tiny dim">C</text>
+  <text x="1424" y="664" class="t-tiny dim">H</text>
+
+  <!-- ---------- WARNING LAMPS ---------- -->
+  <g id="lamps"></g>
+
+  <!-- ---------- BOTTOM ---------- -->
+  <rect x="60" y="785" width="1480" height="85" rx="14" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>
+  <g class="hair">
+    <line x1="356" y1="800" x2="356" y2="855"/><line x1="652" y1="800" x2="652" y2="855"/>
+    <line x1="948" y1="800" x2="948" y2="855"/><line x1="1244" y1="800" x2="1244" y2="855"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="206" y="814" class="t-cap">ODO</text>
+    <text x="206" y="854" class="t-val"><tspan id="odo">0</tspan><tspan class="unit" dx="6">km</tspan></text>
+    <text x="502" y="814" class="t-cap">TRIP A</text>
+    <text x="502" y="854" class="t-val"><tspan id="tripA">0.0</tspan><tspan class="unit" dx="6">km</tspan></text>
+    <text x="798" y="814" class="t-cap">TRIP B</text>
+    <text x="798" y="854" class="t-val"><tspan id="tripB">0.0</tspan><tspan class="unit" dx="6">km</tspan></text>
+    <text x="1094" y="814" class="t-cap">AVG FUEL</text>
+    <text x="1094" y="854" class="t-val"><tspan id="avg">0.0</tspan><tspan class="unit" dx="6">km/L</tspan></text>
+    <text x="1390" y="814" class="t-cap">ระยะทางรวม (เซสชัน)</text>
+    <text x="1390" y="854" class="t-val"><tspan id="sess">0.0</tspan><tspan class="unit" dx="6">km</tspan></text>
+  </g>
+</svg>
+<button id="jump" type="button" class="jump">แผงควบคุม ▾</button>
+</section>
+
+<!-- ============ SIMULATION CONTROL PANEL ============ -->
+<section id="panel">
+  <header>
+    <h2>แผงควบคุมการจำลอง <small>Simulation Control Panel · ใช้ค่าจำลองเท่านั้น ไม่ได้เชื่อมต่อกับรถจริง</small></h2>
+  </header>
+
+  <div class="grid">
+    <div class="card wide">
+      <h3>การขับขี่</h3>
+      <div class="row">
+        <button class="btn big go" data-hold="accel" type="button">เร่งความเร็ว ▲</button>
+        <button class="btn big stop" data-hold="brake" type="button">เบรก ▼</button>
+      </div>
+      <div class="row cruise">
+        <label class="chk"><input type="checkbox" id="cruiseOn"> Cruise</label>
+        <button class="btn sm" data-cruise="-10" type="button">−10</button>
+        <input type="range" id="cruiseSpeed" min="0" max="240" step="1" value="80">
+        <button class="btn sm" data-cruise="10" type="button">+10</button>
+        <output id="cruiseOut">80 km/h</output>
+      </div>
+      <p class="hint">กดค้างปุ่มเพื่อเร่ง/เบรก · คีย์บอร์ด: ↑ หรือ W = เร่ง, ↓ หรือ S = เบรก</p>
+    </div>
+
+    <div class="card">
+      <h3>เกียร์</h3>
+      <div class="row seg" id="gearBtns">
+        <button class="btn" data-gear="P" type="button">P</button>
+        <button class="btn" data-gear="R" type="button">R</button>
+        <button class="btn" data-gear="N" type="button">N</button>
+        <button class="btn" data-gear="D" type="button">D</button>
+      </div>
+      <p class="hint">เปลี่ยนเป็น P/R ได้เมื่อรถหยุดนิ่งเท่านั้น</p>
+    </div>
+
+    <div class="card">
+      <h3>โหมดการขับขี่</h3>
+      <div class="row seg" id="modeBtns">
+        <button class="btn m-econ" data-mode="econ" type="button">ECON</button>
+        <button class="btn m-normal" data-mode="normal" type="button">NORMAL</button>
+        <button class="btn m-sport" data-mode="sport" type="button">SPORT</button>
+      </div>
+      <p class="hint">คีย์ลัด 1 / 2 / 3</p>
+    </div>
+
+    <div class="card">
+      <h3>พลังงาน</h3>
+      <label class="sl">น้ำมัน <input type="range" id="fuelSl" min="0" max="100" step="1" value="68"><output id="fuelOut">68%</output></label>
+      <label class="sl">แบตเตอรี่ <input type="range" id="battSl" min="0" max="100" step="1" value="62"><output id="battOut">62%</output></label>
+      <label class="sl">อัตราสิ้นเปลือง
+        <select id="drain"><option value="1">จริง ×1</option><option value="10" selected>เร็ว ×10</option><option value="50">เร็วมาก ×50</option></select>
+      </label>
+    </div>
+
+    <div class="card">
+      <h3>ไฟและสัญญาณ</h3>
+      <div class="row wrap">
+        <button class="btn tg" data-toggle="left" type="button">◀ ไฟเลี้ยวซ้าย</button>
+        <button class="btn tg" data-toggle="right" type="button">ไฟเลี้ยวขวา ▶</button>
+        <button class="btn tg" data-toggle="high" type="button">ไฟสูง</button>
+        <button class="btn tg" data-toggle="hazard" type="button">ไฟฉุกเฉิน</button>
+      </div>
+      <p class="hint">คีย์ลัด Q / E / L / H</p>
+    </div>
+
+    <div class="card">
+      <h3>ไฟเตือน</h3>
+      <div class="checks">
+        <label class="chk"><input type="checkbox" data-lamp="check"> Check Engine</label>
+        <label class="chk"><input type="checkbox" data-lamp="abs"> ABS</label>
+        <label class="chk"><input type="checkbox" data-lamp="brake"> ระบบเบรก</label>
+        <label class="chk"><input type="checkbox" data-lamp="oil"> น้ำมันเครื่อง</label>
+        <label class="chk"><input type="checkbox" data-lamp="tpms"> ลมยาง (TPMS)</label>
+        <label class="chk"><input type="checkbox" data-lamp="overheat"> เครื่องร้อนจัด (จำลอง)</label>
+      </div>
+      <button class="btn sm" id="bulbTest" type="button">ทดสอบไฟเตือนทั้งหมด</button>
+    </div>
+
+    <div class="card">
+      <h3>ตัวถัง</h3>
+      <label class="chk"><input type="checkbox" id="beltOk" checked> คาดเข็มขัดนิรภัยแล้ว</label>
+      <div class="checks">
+        <label class="chk"><input type="checkbox" data-door="FL"> ประตูหน้าซ้าย</label>
+        <label class="chk"><input type="checkbox" data-door="FR"> ประตูหน้าขวา</label>
+        <label class="chk"><input type="checkbox" data-door="RL"> ประตูหลังซ้าย</label>
+        <label class="chk"><input type="checkbox" data-door="RR"> ประตูหลังขวา</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>ทริปและระบบ</h3>
+      <div class="row wrap">
+        <button class="btn" id="resetA" type="button">Reset Trip A</button>
+        <button class="btn" id="resetB" type="button">Reset Trip B</button>
+      </div>
+      <label class="sl">ธีม
+        <select id="theme">
+          <option value="midnight">Midnight (ดำ)</option>
+          <option value="graphite">Graphite (เทาเข้ม)</option>
+          <option value="day">Day (สว่าง)</option>
+          <option value="mono">Mono (ขาว)</option>
+        </select>
+      </label>
+      <div class="row wrap">
+        <label class="chk"><input type="checkbox" id="soundOn" checked> เสียงแจ้งเตือน</label>
+        <button class="btn sm" id="testSound" type="button">ทดสอบเสียง</button>
+        <button class="btn sm" id="fs" type="button">เต็มจอ ⛶</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
